@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<title>Index Cloud HUD</title>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Orbitron',sans-serif}
+:root{
+  --c1:#0066ff;
+  --c2:#00eaff;
+  --cText:#cce7ff;
+  --cGlow:rgba(0,200,255,.6);
+  --panel:rgba(0,0,0,.58);
+  --hud:rgba(10,15,30,.88);
+  --stroke:rgba(0,180,255,.35);
+}
+body{
+  background:radial-gradient(circle at top,#0a1a3a,#120018,#000);
+  color:var(--cText);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:16px;
+}
+.hud{
+  width:95%;
+  max-width:1200px;
+  background:var(--hud);
+  border:1px solid var(--stroke);
+  box-shadow:0 0 40px rgba(0,140,255,.6);
+  border-radius:18px;
+  padding:22px;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:18px;
+}
+header h1{
+  color:#6fd4ff;
+  text-shadow:0 0 12px #3aa0ff;
+  letter-spacing:.5px;
+}
+.actions{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+button{
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  border:none;
+  padding:10px 18px;
+  color:#000;
+  font-weight:800;
+  border-radius:12px;
+  cursor:pointer;
+  box-shadow:0 0 15px var(--cGlow);
+  transition:.18s transform, .18s filter, .18s opacity;
+}
+button:hover{transform:scale(1.03);filter:brightness(1.05)}
+button.secondary{
+  background:linear-gradient(135deg,#1b2a55,#0b7aa1);
+  color:#e8f6ff;
+}
+button.danger{
+  background:linear-gradient(135deg,#ff2a6d,#ff9f1c);
+  color:#100006;
+  box-shadow:0 0 15px rgba(255,70,120,.45);
+}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 2fr;
+  gap:20px;
+}
+.panel{
+  background:var(--panel);
+  border:1px solid rgba(0,160,255,.28);
+  border-radius:14px;
+  padding:16px;
+  position:relative;
+  overflow:hidden;
+}
+.panel:before{
+  content:"";
+  position:absolute;
+  inset:-2px;
+  border-radius:16px;
+  background:linear-gradient(90deg,transparent,rgba(0,234,255,.08),transparent);
+  animation:sweep 6s linear infinite;
+  pointer-events:none;
+}
+@keyframes sweep{
+  0%{transform:translateX(-60%)}
+  100%{transform:translateX(60%)}
+}
+.panel > *{position:relative}
+.panel h2{
+  margin-bottom:10px;
+  color:#7be7ff;
+  text-shadow:0 0 10px rgba(0,180,255,.25);
+}
+label.small{
+  font-size:12px;
+  opacity:.85;
+  display:block;
+  margin:10px 0 6px;
+}
+input,textarea{
+  width:100%;
+  background:#020c1a;
+  border:1px solid #1b5fff;
+  color:#8fdcff;
+  padding:10px;
+  border-radius:10px;
+  margin-bottom:12px;
+  outline:none;
+}
+textarea{
+  min-height:240px;
+  resize:vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size:12px;
+  line-height:1.35;
+}
+.row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.row > *{flex:1}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px;
+  border-radius:12px;
+  border:1px solid rgba(0,200,255,.25);
+  background:rgba(0,150,255,.08);
+  font-size:12px;
+}
+.badge strong{color:#bff2ff}
+.preview{
+  background:#000;
+  border:1px solid #1b5fff;
+  height:340px;
+  border-radius:12px;
+  overflow:hidden;
+}
+iframe{width:100%;height:100%;border:none}
+.toolbar{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin:8px 0 10px;
+}
+.toolbar input{margin:0; flex: 1; min-width: 180px}
+.list{
+  margin-top:6px;
+  border:1px solid rgba(0,160,255,.18);
+  border-radius:12px;
+  overflow:hidden;
+}
+.list-item{
+  padding:10px 10px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  background:rgba(0,0,0,.14);
+}
+.list-item:last-child{border-bottom:none}
+.list-item code{
+  color:#a9eaff;
+  font-size:12px;
+  word-break:break-all;
+}
+.item-actions{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.mini{
+  padding:8px 10px;
+  border-radius:10px;
+  font-size:12px;
+  font-weight:800;
+}
+.eye{opacity:.9; font-size:12px}
+footer{
+  margin-top:18px;
+  text-align:center;
+  font-size:12px;
+  opacity:.65;
+}
+.file-wrap{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+input[type="file"]{
+  padding:8px;
+  border-radius:10px;
+  background:#020c1a;
+}
+@media(max-width:900px){
+  .grid{grid-template-columns:1fr}
+  header{align-items:flex-start}
+  header h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="hud">
+<header>
+<h1>INDEX CLOUD HUD</h1>
+<div class="actions">
+<span class="badge" id="fileStatus"><strong>Archivo:</strong> ninguno</span>
+<span class="badge" id="editStatus"><strong>Modo:</strong> nuevo</span>
+<button class="secondary" id="btnLogin" onclick="login()">LOGIN</button>
+</div>
+</header>
+<div class="grid">
+<div class="panel">
+<h2>SUBIR / EDITAR INDEX</h2>
+<label class="small">1) Subir tu archivo (index.html) — se carga automáticamente</label>
+<div class="file-wrap">
+<input accept=".html,text/html" id="fileInput" type="file"/>
+<button class="mini secondary" onclick="loadFile(true)">RECARGAR</button>
+<button class="mini secondary" onclick="clearEditor()">LIMPIAR</button>
+</div>
+<label class="small">2) URL personalizada (slug)</label>
+<input id="slug" placeholder="URL personalizada (ej: bomberos-verf)" type="text"/>
+<label class="small">3) Código HTML (opcional: puedes editar aquí)</label>
+<textarea id="editor" placeholder="Pega aquí el HTML del index..."></textarea>
+<div class="row">
+<button onclick="preview()">VISTA PREVIA</button>
+<button id="btnPublish" onclick="publish()">PUBLICAR / GUARDAR</button>
+<button class="danger" disabled="" id="btnDelete" onclick="deleteCurrent()">ELIMINAR</button>
+</div>
+<p style="margin-top:10px;font-size:12px;opacity:.75;line-height:1.4">
+      Nota: Ahora mismo esto guarda “en tu navegador” (local). Luego lo conectamos a Supabase + Cloud para publicar de verdad con URL pública y visitas reales.
+    </p>
+</div>
+<div class="panel">
+<h2>VISTA PREVIA</h2>
+<div class="preview">
+<iframe id="frame" sandbox="allow-forms allow-modals allow-pointer-lock allow-popups allow-same-origin allow-scripts"></iframe>
+</div>
+<h2 style="margin-top:15px">BUSCAR / INDEX RECIENTES</h2>
+<div class="toolbar">
+<input id="search" placeholder="Buscar por slug... (ej: bomberos)" type="text"/>
+<button class="mini" onclick="renderList()">BUSCAR</button>
+<button class="mini secondary" onclick="resetSearch()">VER TODO</button>
+</div>
+<div class="list" id="list"></div>
+</div>
+</div>
+<footer>
+  HUD futurista · Buscar/Editar/Eliminar (local) · Listo para Supabase + Cloud
+</footer>
+</div>
+<script>
+/* ===== Index Cloud HUD v2 — Connected via Cloudflare Worker API =====
+   Flujo:
+   1) LOGIN (email+password) -> /api/login
+   2) PUBLICAR/GUARDAR -> /api/pages (upsert)
+   3) ELIMINAR -> /api/pages/:slug (delete)
+   4) BUSCAR -> abre /p/:slug (render público)
+   5) RECENTES -> /api/pages (list)
+   Nota: El navegador NUNCA habla directo con Supabase. Solo con tu Worker (más rápido y seguro).
+*/
+
+const $ = (q) => document.querySelector(q);
+const el = {
+  file: $('#file'),
+  slug: $('#slug'),
+  title: $('#title'),
+  html: $('#html'),
+  preview: $('#preview'),
+  list: $('#list'),
+  search: $('#search'),
+  btnPreview: $('#btnPreview'),
+  btnPublish: $('#btnPublish'),
+  btnDelete: $('#btnDelete'),
+  btnLogin: $('#btnLogin'),
+  status: $('#status'),
+};
+
+const DEFAULT_API_BASE = (()=>{
+  // Si estás en tu dominio final, usa el mismo ORIGIN.
+  const host = location.hostname.toLowerCase();
+  if (host.endsWith('appbaq-barranquilla-gov-co9191.org')) return location.origin;
+  // Si estás en GitHub Pages o archivo local, usa el dominio del Worker:
+  return 'https://appbaq-barranquilla-gov-co9191.org';
+})();
+
+const API_BASE = (localStorage.getItem('API_BASE') || DEFAULT_API_BASE).replace(/\/+$/,'');
+const TOKEN_KEY = 'IDX_SESSION';
+let session = null;
+
+function setStatus(msg, isErr=false){
+  if (!el.status) return;
+  el.status.textContent = msg;
+  el.status.style.opacity = '1';
+  el.status.style.color = isErr ? '#ff8a8a' : '#9fffa7';
+  clearTimeout(setStatus._t);
+  setStatus._t = setTimeout(()=>{ el.status.style.opacity = '0.9'; }, 2500);
+}
+
+function getSession(){
+  if (session) return session;
+  try { session = JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null'); } catch { session = null; }
+  return session;
+}
+function setSession(s){
+  session = s;
+  if (s) localStorage.setItem(TOKEN_KEY, JSON.stringify(s));
+  else localStorage.removeItem(TOKEN_KEY);
+}
+
+async function api(path, opts={}){
+  const url = API_BASE + path;
+  const headers = Object.assign({'Content-Type':'application/json'}, opts.headers || {});
+  const s = getSession();
+  if (s?.access_token) headers['Authorization'] = 'Bearer ' + s.access_token;
+
+  const res = await fetch(url, Object.assign({}, opts, { headers }));
+  const ct = res.headers.get('content-type') || '';
+  const isJson = ct.includes('application/json');
+  const data = isJson ? await res.json().catch(()=>null) : await res.text().catch(()=>null);
+
+  if (!res.ok){
+    const msg = (data && (data.error || data.message)) ? (data.error || data.message) : (typeof data === 'string' ? data : 'Error');
+    throw new Error(`${res.status} ${msg}`);
+  }
+  return data;
+}
+
+function slugNormalize(s){
+  return (s||'')
+    .trim()
+    .replace(/\s+/g,'-')
+    .replace(/[^a-zA-Z0-9\-._/]/g,'')
+    .replace(/\/+/g,'/')
+    .replace(/^\/+/,'')
+    .slice(0, 200);
+}
+
+function guessTitleFromHTML(html){
+  const m = /<title[^>]*>([^<]*)<\/title>/i.exec(html || '');
+  return (m ? m[1].trim() : '').slice(0, 120);
+}
+
+function setPreview(){
+  const h = el.html.value || '';
+  el.preview.srcdoc = h || '<div style="color:#9fffa7;font-family:system-ui;padding:16px">Pega o sube un HTML para ver la vista previa.</div>';
+}
+
+function renderRecent(pages){
+  el.list.innerHTML = '';
+  if (!pages || !pages.length){
+    const div = document.createElement('div');
+    div.className = 'recent-item';
+    div.textContent = 'Sin páginas todavía.';
+    el.list.appendChild(div);
+    return;
+  }
+  pages.forEach(p=>{
+    const row = document.createElement('div');
+    row.className = 'recent-item';
+    const left = document.createElement('div');
+    left.className = 'recent-left';
+    const a = document.createElement('a');
+    a.href = API_BASE + '/p/' + encodeURIComponent(p.slug);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = '/' + p.slug;
+    left.appendChild(a);
+
+    const meta = document.createElement('div');
+    meta.className = 'recent-meta';
+    meta.textContent = (p.updated_at ? new Date(p.updated_at).toLocaleString() : '');
+    left.appendChild(meta);
+
+    const right = document.createElement('div');
+    right.className = 'recent-right';
+
+    const btnEdit = document.createElement('button');
+    btnEdit.className = 'mini';
+    btnEdit.textContent = 'Editar';
+    btnEdit.onclick = async ()=>{
+      try{
+        const page = await api('/api/pages/' + encodeURIComponent(p.slug), { method:'GET' });
+        el.slug.value = page.slug;
+        el.title.value = page.title || '';
+        el.html.value = page.html_text || '';
+        setPreview();
+        setStatus('Cargado para editar: /' + page.slug);
+      }catch(e){ setStatus(e.message, true); }
+    };
+
+    const btnOpen = document.createElement('button');
+    btnOpen.className = 'mini';
+    btnOpen.textContent = 'Abrir';
+    btnOpen.onclick = ()=> window.open(API_BASE + '/p/' + encodeURIComponent(p.slug), '_blank', 'noopener');
+
+    right.appendChild(btnEdit);
+    right.appendChild(btnOpen);
+
+    row.appendChild(left);
+    row.appendChild(right);
+    el.list.appendChild(row);
+  });
+}
+
+async function loadRecents(){
+  try{
+    const data = await api('/api/pages', { method:'GET' });
+    renderRecent(data.pages || []);
+  }catch(e){
+    // Si no está logueado, mostramos lista vacía sin "asustar"
+    renderRecent([]);
+  }
+}
+
+async function loginFlow(){
+  const email = prompt('Email de Supabase (Auth):');
+  if (!email) return;
+  const password = prompt('Password:');
+  if (!password) return;
+
+  setStatus('Iniciando sesión...');
+  const data = await api('/api/login', { method:'POST', body: JSON.stringify({ email, password }) });
+  setSession(data.session);
+  setStatus('Login OK');
+  await loadRecents();
+}
+
+async function publish(){
+  const s = getSession();
+  if (!s?.access_token){
+    await loginFlow();
+    if (!getSession()?.access_token) return;
+  }
+
+  const slug = slugNormalize(el.slug.value);
+  if (!slug){ setStatus('Falta slug.', true); return; }
+
+  const htmlText = el.html.value || '';
+  if (!htmlText.trim()){ setStatus('Falta HTML.', true); return; }
+
+  const title = (el.title.value || guessTitleFromHTML(htmlText) || slug).trim().slice(0,120);
+
+  setStatus('Publicando...');
+  const data = await api('/api/pages', {
+    method:'POST',
+    body: JSON.stringify({ slug, title, html_text: htmlText, published: true })
+  });
+
+  setStatus('Publicado: /' + data.slug);
+  await loadRecents();
+}
+
+async function delPage(){
+  const s = getSession();
+  if (!s?.access_token){
+    await loginFlow();
+    if (!getSession()?.access_token) return;
+  }
+
+  const slug = slugNormalize(el.slug.value || el.search.value);
+  if (!slug){ setStatus('Falta slug para eliminar.', true); return; }
+
+  const ok = confirm('¿Eliminar definitivamente /' + slug + ' ?');
+  if (!ok) return;
+
+  setStatus('Eliminando...');
+  await api('/api/pages/' + encodeURIComponent(slug), { method:'DELETE' });
+  setStatus('Eliminado: /' + slug);
+  await loadRecents();
+}
+
+function openSearch(){
+  const slug = slugNormalize(el.search.value || el.slug.value);
+  if (!slug){ setStatus('Escribe un slug para buscar.', true); return; }
+  window.open(API_BASE + '/p/' + encodeURIComponent(slug), '_blank', 'noopener');
+}
+
+function bind(){
+  // Archivo -> textarea
+  el.file?.addEventListener('change', async ()=>{
+    const f = el.file.files?.[0];
+    if (!f) return;
+    const text = await f.text();
+    el.html.value = text;
+    const t = guessTitleFromHTML(text);
+    if (t && !el.title.value) el.title.value = t;
+    setPreview();
+    setStatus('Archivo cargado: ' + f.name);
+  });
+
+  el.btnPreview?.addEventListener('click', ()=>{ setPreview(); setStatus('Vista previa actualizada'); });
+  el.btnPublish?.addEventListener('click', publish);
+  el.btnDelete?.addEventListener('click', delPage);
+  el.btnLogin?.addEventListener('click', async ()=>{
+    try{ await loginFlow(); }catch(e){ setStatus(e.message, true); }
+  });
+
+  el.search?.addEventListener('keydown', (e)=>{
+    if (e.key === 'Enter') openSearch();
+  });
+
+  // Atajos:
+  document.addEventListener('keydown', (e)=>{
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='s'){
+      e.preventDefault();
+      publish();
+    }
+  });
+
+  // Primera vista previa
+  setPreview();
+  loadRecents();
+  setStatus('API: ' + API_BASE);
+}
+
+bind();
+</script>
+<div id="status">Listo.</div></body>
+</html>
